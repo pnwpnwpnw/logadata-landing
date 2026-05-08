@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logadata — Free n8n Workflows</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #0e0e0d;
+    --paper: #f5f2eb;
+    --paper2: #ede9df;
+    --accent: #1e4d7b;
+    --accent-mid: #2563a8;
+    --accent-light: #dbeafe;
+    --muted: #7a7670;
+    --border: rgba(14,14,13,0.12);
+    --mono: 'DM Mono', monospace;
+    --serif: 'Instrument Serif', serif;
+    --display: 'Syne', sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--display);
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 40px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: var(--display); font-weight: 800; font-size: 20px; letter-spacing: -0.5px; color: var(--ink); text-decoration: none; }
+  .nav-logo span { color: var(--accent-mid); }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a { font-family: var(--mono); font-size: 12px; font-weight: 400; color: var(--muted); text-decoration: none; letter-spacing: 0.04em; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-cta { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--paper) !important; background: var(--accent) !important; padding: 8px 18px; border-radius: 2px; text-decoration: none; letter-spacing: 0.04em; transition: background 0.2s !important; }
+  .nav-cta:hover { background: var(--accent-mid) !important; }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; padding-top: 72px; position: relative; overflow: hidden; }
+  .hero-left { display: flex; flex-direction: column; justify-content: center; padding: 80px 40px 80px 60px; position: relative; z-index: 2; }
+  .hero-tag { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-mid); margin-bottom: 28px; display: flex; align-items: center; gap: 8px; }
+  .hero-tag::before { content: ''; width: 24px; height: 1px; background: var(--accent-mid); display: inline-block; }
+  .hero-headline { font-family: var(--display); font-size: clamp(48px, 5vw, 76px); font-weight: 800; line-height: 1.0; letter-spacing: -2px; color: var(--ink); margin-bottom: 28px; }
+  .hero-headline em { font-style: italic; font-family: var(--serif); font-weight: 400; color: var(--accent-mid); }
+  .hero-sub { font-family: var(--mono); font-size: 14px; color: var(--muted); line-height: 1.8; max-width: 400px; margin-bottom: 48px; }
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn-primary { font-family: var(--display); font-weight: 700; font-size: 14px; letter-spacing: -0.3px; color: var(--paper); background: var(--accent); padding: 14px 28px; border-radius: 2px; text-decoration: none; transition: background 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-primary:hover { background: var(--accent-mid); }
+  .btn-secondary { font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0.05em; color: var(--muted); background: transparent; padding: 14px 28px; border-radius: 2px; border: 1px solid var(--border); text-decoration: none; transition: border-color 0.2s, color 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-secondary:hover { border-color: var(--ink); color: var(--ink); }
+
+  .hero-right { background: var(--paper2); border-left: 1px solid var(--border); display: flex; align-items: center; justify-content: center; padding: 80px 40px; position: relative; overflow: hidden; }
+  .flow-diagram { width: 100%; max-width: 420px; position: relative; z-index: 2; }
+  .flow-node { background: var(--paper); border: 1px solid var(--border); border-radius: 6px; padding: 14px 20px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px; font-family: var(--mono); font-size: 12px; color: var(--ink); position: relative; animation: slideIn 0.5s ease forwards; opacity: 0; }
+  .flow-node:nth-child(1) { animation-delay: 0.1s; }
+  .flow-node:nth-child(2) { animation-delay: 0.25s; }
+  .flow-node:nth-child(3) { animation-delay: 0.4s; }
+  .flow-node:nth-child(4) { animation-delay: 0.55s; }
+  .flow-node:nth-child(5) { animation-delay: 0.7s; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+  .node-icon { width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+  .node-icon.trigger { background: #dbeafe; }
+  .node-icon.api { background: #e0f2fe; }
+  .node-icon.code { background: #ede9fe; }
+  .node-icon.sheets { background: #dcfce7; }
+  .node-label { flex: 1; }
+  .node-title { font-weight: 500; color: var(--ink); margin-bottom: 2px; }
+  .node-sub { color: var(--muted); font-size: 10px; }
+  .node-status { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-mid); flex-shrink: 0; box-shadow: 0 0 6px rgba(37,99,168,0.4); animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  .flow-connector { width: 1px; height: 12px; background: var(--border); margin: -6px auto; position: relative; z-index: 1; }
+  .hero-bg-text { position: absolute; font-family: var(--display); font-size: 280px; font-weight: 800; color: rgba(14,14,13,0.03); letter-spacing: -10px; top: 50%; left: -20px; transform: translateY(-50%); pointer-events: none; user-select: none; line-height: 1; }
+
+  /* STATS */
+  .stats-bar { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); background: var(--paper); }
+  .stat-item { padding: 36px 40px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+  .stat-item:last-child { border-right: none; }
+  .stat-num { font-family: var(--display); font-size: 42px; font-weight: 800; letter-spacing: -2px; color: var(--ink); line-height: 1; }
+  .stat-num span { color: var(--accent-mid); }
+  .stat-label { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+
+  /* WORKFLOWS */
+  .section { padding: 100px 60px; }
+  .section-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 60px; }
+  .section-tag { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-mid); margin-bottom: 14px; }
+  .section-title { font-family: var(--display); font-size: clamp(32px, 3.5vw, 52px); font-weight: 800; letter-spacing: -2px; line-height: 1.05; color: var(--ink); }
+  .section-title em { font-style: italic; font-family: var(--serif); font-weight: 400; }
+  .section-link { font-family: var(--mono); font-size: 12px; color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--border); padding-bottom: 2px; transition: color 0.2s, border-color 0.2s; white-space: nowrap; margin-bottom: 8px; }
+  .section-link:hover { color: var(--ink); border-color: var(--ink); }
+
+  .workflows-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .workflow-card { background: var(--paper); padding: 36px 32px; display: flex; flex-direction: column; gap: 20px; transition: background 0.2s; cursor: pointer; text-decoration: none; color: inherit; }
+  .workflow-card:hover { background: var(--paper2); }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; }
+  .card-badge { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 10px; border-radius: 2px; font-weight: 500; }
+  .badge-free { background: var(--accent-light); color: var(--accent); }
+  .badge-new { background: #fef3c7; color: #854d0e; }
+  .card-num { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.06em; }
+  .card-icon { font-size: 28px; width: 52px; height: 52px; background: var(--paper2); border-radius: 8px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); }
+  .card-title { font-family: var(--display); font-size: 19px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.2; color: var(--ink); }
+  .card-desc { font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 1.7; flex: 1; }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .tag { font-family: var(--mono); font-size: 10px; color: var(--muted); background: var(--paper2); border: 1px solid var(--border); padding: 3px 8px; border-radius: 2px; letter-spacing: 0.04em; }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .download-btn { font-family: var(--mono); font-size: 11px; color: var(--paper); background: var(--accent); border: none; padding: 6px 14px; border-radius: 2px; cursor: pointer; letter-spacing: 0.04em; transition: background 0.2s; display: flex; align-items: center; gap: 6px; }
+  .download-btn:hover { background: var(--accent-mid); }
+
+  /* ABOUT */
+  .about-section { border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; }
+  .about-left { padding: 80px 60px; border-right: 1px solid var(--border); }
+  .about-body { font-family: var(--mono); font-size: 13px; color: var(--muted); line-height: 1.9; margin-top: 28px; }
+  .about-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 36px; }
+  .chip { font-family: var(--mono); font-size: 11px; color: var(--accent); background: var(--accent-light); border: 1px solid rgba(37,99,168,0.18); padding: 5px 12px; border-radius: 2px; letter-spacing: 0.04em; }
+
+  /* HOW IT WORKS */
+  .about-right { background: var(--accent); padding: 80px 60px; display: flex; flex-direction: column; justify-content: center; }
+  .right-tag { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #93c5fd; margin-bottom: 14px; }
+  .right-title { font-family: var(--display); font-size: clamp(28px, 3vw, 42px); font-weight: 800; letter-spacing: -1.5px; line-height: 1.05; color: var(--paper); margin-bottom: 52px; }
+  .right-title em { font-style: italic; font-family: var(--serif); font-weight: 400; }
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step { display: grid; grid-template-columns: 48px 1fr; gap: 20px; padding: 28px 0; border-bottom: 1px solid rgba(245,242,235,0.1); position: relative; }
+  .step:last-child { border-bottom: none; padding-bottom: 0; }
+  .step:first-child { padding-top: 0; }
+  .step-left { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .step-num { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(245,242,235,0.25); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 11px; font-weight: 500; color: #93c5fd; flex-shrink: 0; }
+  .step-line { width: 1px; flex: 1; min-height: 20px; background: rgba(245,242,235,0.1); margin-top: 8px; }
+  .step:last-child .step-line { display: none; }
+  .step-body { padding-top: 6px; }
+  .step-title { font-family: var(--display); font-size: 17px; font-weight: 700; letter-spacing: -0.4px; color: var(--paper); margin-bottom: 8px; }
+  .step-desc { font-family: var(--mono); font-size: 12px; color: rgba(245,242,235,0.5); line-height: 1.8; }
+  .step-tags { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+  .step-tag { font-family: var(--mono); font-size: 10px; color: #93c5fd; background: rgba(147,197,253,0.1); border: 1px solid rgba(147,197,253,0.2); padding: 3px 8px; border-radius: 2px; letter-spacing: 0.04em; }
+
+  /* NEWSLETTER */
+  .newsletter-section { background: var(--accent); padding: 80px 60px; display: flex; align-items: center; justify-content: space-between; gap: 60px; }
+  .newsletter-left { max-width: 480px; }
+  .newsletter-title { font-family: var(--display); font-size: 42px; font-weight: 800; letter-spacing: -2px; color: var(--paper); line-height: 1.05; margin-bottom: 12px; }
+  .newsletter-sub { font-family: var(--mono); font-size: 12px; color: rgba(245,242,235,0.6); line-height: 1.7; }
+  .newsletter-form { display: flex; gap: 0; flex: 1; max-width: 440px; border: 1px solid rgba(245,242,235,0.25); border-radius: 2px; overflow: hidden; }
+  .newsletter-input { flex: 1; background: transparent; border: none; padding: 16px 20px; font-family: var(--mono); font-size: 13px; color: var(--paper); outline: none; }
+  .newsletter-input::placeholder { color: rgba(245,242,235,0.35); }
+  .newsletter-submit { background: var(--paper); color: var(--accent); border: none; padding: 16px 24px; font-family: var(--display); font-weight: 700; font-size: 13px; cursor: pointer; letter-spacing: -0.3px; transition: background 0.2s; flex-shrink: 0; }
+  .newsletter-submit:hover { background: var(--ink); color: var(--paper); }
+
+  /* FOOTER */
+  footer { border-top: 1px solid var(--border); padding: 36px 60px; display: flex; align-items: center; justify-content: space-between; background: var(--paper); }
+  .footer-logo { font-family: var(--display); font-weight: 800; font-size: 16px; letter-spacing: -0.5px; color: var(--ink); text-decoration: none; }
+  .footer-logo span { color: var(--accent-mid); }
+  .footer-copy { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.04em; }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { font-family: var(--mono); font-size: 11px; color: var(--muted); text-decoration: none; letter-spacing: 0.04em; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Log<span>a</span>data</a>
+  <div class="nav-links">
+    <a href="#workflows">Workflows</a>
+    <a href="#about">About</a>
+    <a href="mailto:hello@logadata.io">Contact</a>
+    <a class="nav-cta" href="#workflows">Get free workflows →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">AI Automation · Bangkok</div>
+    <h1 class="hero-headline">
+      Real n8n<br>
+      workflows.<br>
+      <em>Actually free.</em>
+    </h1>
+    <p class="hero-sub">
+      Battle-tested automation blueprints built for clinics,
+      SMEs, and service businesses. Grab them, deploy them, own them.
+    </p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="#workflows">Browse workflows →</a>
+      <a class="btn-secondary" href="#about">About Logadata</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-bg-text">n8n</div>
+    <div class="flow-diagram">
+      <div class="flow-node">
+        <div class="node-icon trigger">⚡</div>
+        <div class="node-label">
+          <div class="node-title">Webhook trigger</div>
+          <div class="node-sub">Appointment booked</div>
+        </div>
+        <div class="node-status"></div>
+      </div>
+      <div class="flow-connector"></div>
+      <div class="flow-node">
+        <div class="node-icon sheets">📊</div>
+        <div class="node-label">
+          <div class="node-title">Google Sheets</div>
+          <div class="node-sub">Fetch patient data</div>
+        </div>
+        <div class="node-status"></div>
+      </div>
+      <div class="flow-connector"></div>
+      <div class="flow-node">
+        <div class="node-icon code">⚙️</div>
+        <div class="node-label">
+          <div class="node-title">Code node</div>
+          <div class="node-sub">Build LINE message body</div>
+        </div>
+        <div class="node-status"></div>
+      </div>
+      <div class="flow-connector"></div>
+      <div class="flow-node">
+        <div class="node-icon api">🔗</div>
+        <div class="node-label">
+          <div class="node-title">LINE Messaging API</div>
+          <div class="node-sub">Push confirmation</div>
+        </div>
+        <div class="node-status"></div>
+      </div>
+      <div class="flow-connector"></div>
+      <div class="flow-node">
+        <div class="node-icon sheets">✅</div>
+        <div class="node-label">
+          <div class="node-title">Update Sheets row</div>
+          <div class="node-sub">confirmation_sent → TRUE</div>
+        </div>
+        <div class="node-status"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-num">8<span>+</span></div>
+    <div class="stat-label">Free workflows</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">100<span>%</span></div>
+    <div class="stat-label">No paywall</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">0<span>$</span></div>
+    <div class="stat-label">Forever free</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">n8n</div>
+    <div class="stat-label">Native format</div>
+  </div>
+</div>
+
+<!-- WORKFLOWS -->
+<section class="section" id="workflows">
+  <div class="section-header">
+    <div>
+      <div class="section-tag">// Free downloads</div>
+      <h2 class="section-title">Production-ready<br><em>automation blueprints</em></h2>
+    </div>
+    <a class="section-link" href="#">View all workflows →</a>
+  </div>
+  <div class="workflows-grid">
+    <a class="workflow-card" href="#">
+      <div class="card-top"><span class="card-badge badge-new">New</span><span class="card-num">#001</span></div>
+      <div class="card-icon">🏥</div>
+      <div class="card-title">Clinic LINE Appointment Confirmation</div>
+      <div class="card-desc">Sends automated LINE push messages when patients book appointments. Includes Google Sheets sync and confirmation tracking.</div>
+      <div class="card-tags"><span class="tag">LINE API</span><span class="tag">Google Sheets</span><span class="tag">Webhook</span></div>
+      <div class="card-footer"><span>2 sub-workflows</span><button class="download-btn" onclick="event.preventDefault()">↓ Download</button></div>
+    </a>
+    <a class="workflow-card" href="#">
+      <div class="card-top"><span class="card-badge badge-free">Free</span><span class="card-num">#002</span></div>
+      <div class="card-icon">📋</div>
+      <div class="card-title">Lead Capture → CRM Pipeline</div>
+      <div class="card-desc">Auto-capture form submissions, enrich with basic data, and push to Google Sheets as a lightweight CRM with status tracking.</div>
+      <div class="card-tags"><span class="tag">Forms</span><span class="tag">Google Sheets</span><span class="tag">HTTP Request</span></div>
+      <div class="card-footer"><span>1 workflow</span><button class="download-btn" onclick="event.preventDefault()">↓ Download</button></div>
+    </a>
+    <a class="workflow-card" href="#">
+      <div class="card-top"><span class="card-badge badge-free">Free</span><span class="card-num">#003</span></div>
+      <div class="card-icon">🤖</div>
+      <div class="card-title">Claude AI Customer Reply Bot</div>
+      <div class="card-desc">Connects inbound LINE or email messages to Claude API. Generates context-aware replies using a custom system prompt per business type.</div>
+      <div class="card-tags"><span class="tag">Claude API</span><span class="tag">LINE API</span><span class="tag">Code Node</span></div>
+      <div class="card-footer"><span>1 workflow</span><button class="download-btn" onclick="event.preventDefault()">↓ Download</button></div>
+    </a>
+    <a class="workflow-card" href="#">
+      <div class="card-top"><span class="card-badge badge-free">Free</span><span class="card-num">#004</span></div>
+      <div class="card-icon">📊</div>
+      <div class="card-title">Weekly Report Auto-Generator</div>
+      <div class="card-desc">Pulls data from Google Sheets on a schedule, summarizes KPIs using Claude, and sends a formatted report via email or LINE.</div>
+      <div class="card-tags"><span class="tag">Scheduler</span><span class="tag">Claude API</span><span class="tag">Gmail</span></div>
+      <div class="card-footer"><span>1 workflow</span><button class="download-btn" onclick="event.preventDefault()">↓ Download</button></div>
+    </a>
+    <a class="workflow-card" href="#">
+      <div class="card-top"><span class="card-badge badge-free">Free</span><span class="card-num">#005</span></div>
+      <div class="card-icon">🔔</div>
+      <div class="card-title">Invoice Due Date Reminder</div>
+      <div class="card-desc">Checks outstanding invoices daily, auto-sends polite payment reminders via LINE or email, and logs all activity back to Sheets.</div>
+      <div class="card-tags"><span class="tag">Scheduler</span><span class="tag">LINE API</span><span class="tag">Google Sheets</span></div>
+      <div class="card-footer"><span>1 workflow</span><button class="download-btn" onclick="event.preventDefault()">↓ Download</button></div>
+    </a>
+    <a class="workflow-card" href="#">
+      <div class="card-top"><span class="card-badge badge-new">New</span><span class="card-num">#006</span></div>
+      <div class="card-icon">🗄️</div>
+      <div class="card-title">n8n Error Log Auto-Documenter</div>
+      <div class="card-desc">Catches workflow errors in real-time, formats them with Claude API, and appends structured root-cause docs to a Google Doc or Notion page.</div>
+      <div class="card-tags"><span class="tag">Error Handler</span><span class="tag">Claude API</span><span class="tag">Notion</span></div>
+      <div class="card-footer"><span>1 workflow</span><button class="download-btn" onclick="event.preventDefault()">↓ Download</button></div>
+    </a>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<div class="about-section" id="about">
+  <div class="about-left">
+    <div class="section-tag">// The builder</div>
+    <h2 class="section-title">Automation<br><em>that ships</em></h2>
+    <div class="about-body">
+      Logadata is an AI automation agency based in Bangkok. We design and build production-grade n8n workflows for clinics, SMEs, and service businesses across Southeast Asia.<br><br>
+      Every workflow on this site has been deployed for a real client, debugged in the wild, and documented properly. We share them free because the community deserves blueprints — not theory.
+    </div>
+    <div class="about-chips">
+      <span class="chip">n8n</span>
+      <span class="chip">Claude API</span>
+      <span class="chip">LINE API</span>
+      <span class="chip">Python</span>
+      <span class="chip">Google Workspace</span>
+      <span class="chip">Notion</span>
+    </div>
+  </div>
+  <div class="about-right">
+    <div class="right-tag">// How it works</div>
+    <h2 class="right-title">From idea to<br><em>live workflow</em></h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-left">
+          <div class="step-num">01</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Map the process</div>
+          <div class="step-desc">We audit the manual steps costing you time — form fills, follow-up messages, spreadsheet updates, report generation — and identify what can run on autopilot.</div>
+          <div class="step-tags"><span class="step-tag">Discovery</span><span class="step-tag">Audit</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-left">
+          <div class="step-num">02</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Build & test in n8n</div>
+          <div class="step-desc">We wire up the workflow using n8n — connecting your tools, writing the logic in Code nodes, and stress-testing edge cases before anything touches production.</div>
+          <div class="step-tags"><span class="step-tag">n8n</span><span class="step-tag">Claude API</span><span class="step-tag">Testing</span></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-left">
+          <div class="step-num">03</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Deploy & hand over</div>
+          <div class="step-desc">You get a live workflow, full documentation, and an error log. No black boxes. You own it, you can edit it, and we're available if something breaks.</div>
+          <div class="step-tags"><span class="step-tag">Live</span><span class="step-tag">Docs</span><span class="step-tag">Support</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEWSLETTER -->
+<div class="newsletter-section">
+  <div class="newsletter-left">
+    <h2 class="newsletter-title">New workflow<br>every month.</h2>
+    <p class="newsletter-sub">No fluff. Just a working n8n JSON and a short writeup of what it does and why. Unsubscribe any time.</p>
+  </div>
+  <form class="newsletter-form" onsubmit="return false;">
+    <input class="newsletter-input" type="email" placeholder="your@email.com">
+    <button class="newsletter-submit" type="submit">Subscribe →</button>
+  </form>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <a class="footer-logo" href="#">Log<span>a</span>data</a>
+  <span class="footer-copy">© 2026 Logadata · Bangkok, Thailand</span>
+  <div class="footer-links">
+    <a href="#">GitHub</a>
+    <a href="#">LinkedIn</a>
+    <a href="mailto:hello@logadata.io">Email</a>
+  </div>
+</footer>
+
+</body>
+</html>
